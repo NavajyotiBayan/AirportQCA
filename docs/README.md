@@ -1,5 +1,7 @@
 # Qualcomm Atheros QCA9377 Native macOS Driver Architecture & Research Specification
 
+For Bluetooth setup, diagnostics, and validation on Tahoe, see the [QCA9377 Bluetooth validation guide](QCA9377_BLUETOOTH_VALIDATION.md). The following sections preserve the upstream engineering notes.
+
 ## 1. Executive Summary
 
 This documentation repository contains the complete systems engineering analysis and architectural blueprint to develop a production-quality, native macOS driver suite for the **Qualcomm Atheros QCA9377** 802.11ac Wi-Fi and Bluetooth combo card mounted in this laptop.
@@ -18,27 +20,27 @@ The analysis is directly synthesized from the reference codebases provided in `s
 
 The technical research and engineering specifications are structured into six dedicated engineering reports located in this directory:
 
-1. [**01. Hardware & Chipset Architecture**](file:///Users/xtuber/ath10k/docs/01_HARDWARE_AND_CHIPSET_ARCHITECTURE.md)
+1. [**01. Hardware & Chipset Architecture**](01_HARDWARE_AND_CHIPSET_ARCHITECTURE.md)
    - QCA9377 silicon overview: Single-die 1x1 802.11ac + BT 4.2/5.0 module.
    - Dual-bus topology: **PCIe x1** for Wi-Fi (`0x168C:0x0042`) and **USB 2.0** for Bluetooth (`0x0CF3:0xE300` / OEM variants).
    - Tensilica Xtensa LX4 32-bit RISC core operating at 176 MHz.
    - Register mappings (BAR0 MMIO, Local PCIe config, Reset registers, Diagnostic windows).
    - Architectural comparison between Broadcom, Intel, and Qualcomm Atheros.
 
-2. [**02. Firmware Subsystem & Boot Sequence**](file:///Users/xtuber/ath10k/docs/02_FIRMWARE_SUBSYSTEM_AND_BOOT_SEQUENCE.md)
+2. [**02. Firmware Subsystem & Boot Sequence**](02_FIRMWARE_SUBSYSTEM_AND_BOOT_SEQUENCE.md)
    - Wi-Fi binary assets: `firmware-6.bin` (TLV container), `board-2.bin`, and `board.bin` (8,124 bytes calibration BDF).
    - Wi-Fi Bootloader Messaging Interface (BMI) protocol over PCIe CE0/CE1.
    - Complete Wi-Fi target boot progression from cold reset to `FW_IND_INITIALIZED`.
    - Bluetooth DFU protocol: ROM version identification (`0x00000302`), Rampatch loading (`rampatch_usb_00000302.bin`), NVM parameter injection (`nvm_usb_00000302.bin`), and device handoff.
 
-3. [**03. Copy Engine (CE) DMA, HTC and HTT Transport**](file:///Users/xtuber/ath10k/docs/03_COPY_ENGINE_DMA_AND_TRANSPORT_ARCHITECTURE.md)
+3. [**03. Copy Engine (CE) DMA, HTC and HTT Transport**](03_COPY_ENGINE_DMA_AND_TRANSPORT_ARCHITECTURE.md)
    - Hardware Copy Engine circular DMA descriptor rings (`ce_desc`).
    - Complete 8-pipe allocation table and critical **QCA9377 CE5 override** (`ath10k_pci_override_ce_config`).
    - Host-Target Communication (HTC) framing and credit-based flow control.
    - Host-Target Transport (HTT) data plane framing (`htt_tx_desc`, `htt_rx_desc`, in-order indications).
    - AppleVTD (IOMMU) DMA coherence and mapping via `ItlDmaArena` pattern.
 
-4. [**04. WMI-TLV Control Plane and 802.11 State Machine**](file:///Users/xtuber/ath10k/docs/04_WMI_TLV_CONTROL_PLANE_AND_STATE_MACHINE.md)
+4. [**04. WMI-TLV Control Plane and 802.11 State Machine**](04_WMI_TLV_CONTROL_PLANE_AND_STATE_MACHINE.md)
    - WMI-TLV message framing (Tag-Length-Value parser and serializer).
    - Driver-Firmware initialization handshake (`SERVICE_READY` -> `INIT_CMD` -> `READY_EVENT`).
    - Virtual Device (VDEV) lifecycle management (Create, Start, Stop, Delete).
@@ -46,7 +48,7 @@ The technical research and engineering specifications are structured into six de
    - Hardware AES-CCMP cryptographic key installation (PTK & GTK).
    - Hardware Wi-Fi/Bluetooth coexistence arbiter (`WMI_SERVICE_COEX_GPIO`).
 
-5. [**05. macOS Kernel Integration and IOKit Architecture**](file:///Users/xtuber/ath10k/docs/05_MACOS_KERNEL_INTEGRATION_AND_IOKIT_ARCHITECTURE.md)
+5. [**05. macOS Kernel Integration and IOKit Architecture**](05_MACOS_KERNEL_INTEGRATION_AND_IOKIT_ARCHITECTURE.md)
    - Native AirPort emulation strategy: Subclassing `IO80211Controller` / `IO80211ControllerV2`.
    - Full implementation of `apple80211Request` IOCTL dispatch table.
    - Delegating 802.1X / WPA2-PSK 4-way handshake to native Apple RSN Supplicant (`useAppleRSNSupplicant = true`).
@@ -54,7 +56,7 @@ The technical research and engineering specifications are structured into six de
    - `IOWorkLoop`, `IOCommandGate`, and single-vector MSI interrupt synchronization.
    - Bluetooth companion driver (`QCABluetoothFirmware`) matching `IOUSBHostDevice` and handing off to native `IOBluetoothFamily`.
 
-6. [**06. Engineering Implementation Roadmap and Verification Matrix**](file:///Users/xtuber/ath10k/docs/06_ENGINEERING_IMPLEMENTATION_ROADMAP_AND_VERIFICATION.md)
+6. [**06. Engineering Implementation Roadmap and Verification Matrix**](06_ENGINEERING_IMPLEMENTATION_ROADMAP_AND_VERIFICATION.md)
    - 8-phase developmental milestones from hardware bringup to sleep/wake recovery.
    - 12 comprehensive test cases (PCIe probe, BMI upload, HTC/WMI handshake, scan, association, data throughput, BT audio, coexistence, S3 sleep/wake).
    - Diagnostic and panic troubleshooting guide (AppleVTD faults, firmware crashes, HTC hangs).
